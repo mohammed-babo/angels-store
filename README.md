@@ -90,3 +90,10 @@ so phones get the new code at once instead of a copy GitHub Pages lets them keep
 ## Third-party code
 In `vendor/`, all open source: supabase-js (MIT), barcode-detector / zxing-cpp, JsBarcode, qrcode-generator,
 jsPDF, JSZip.
+
+## Design credit
+The look of the app was reworked in December 2026 with the audit-then-passes method of
+[unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)),
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The method was used as a guide
+(audit, a five-line direction, then passes for spacing, color, icons, copy, type, layout, details and motion);
+no code or assets from that project are included here.

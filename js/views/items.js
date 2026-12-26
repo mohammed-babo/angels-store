@@ -1,11 +1,11 @@
 // views/items.js — the pieces: list, piece card (sizes × colours), add/edit form, receiving stock.
 
-import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261226212206';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261226212206';
-import { Data, logOp } from '../data.js?v=20261226212206';
-import { openLabels } from '../labels.js?v=20261226212206';
-import { openScanner } from '../scanner.js?v=20261226212206';
-import { openSold, undoQuick } from './sell.js?v=20261226212206';
+import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261226212452';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261226212452';
+import { Data, logOp } from '../data.js?v=20261226212452';
+import { openLabels } from '../labels.js?v=20261226212452';
+import { openScanner } from '../scanner.js?v=20261226212452';
+import { openSold, undoQuick } from './sell.js?v=20261226212452';
 // Shown next to every price typed in: the day's rate the lira figure uses.
 const rateNote = () => rateReady('SYP') ? ` · على سعر اليوم ${fmtCur(rates().SYP, 'SYP')}` : ' · سعر الدولار مو محدد اليوم';
 
