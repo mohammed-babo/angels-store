@@ -2,13 +2,13 @@
 
 import { $, $$, I, S, U, ctx, esc, num, r2, pad, today, newId, uniq, digits, fshort, ftime,
   st, can, whoAmI, money, P, variantsOf, sizesOf, unitCost, findBarcode, calcVariableCost, PAYMENT_METHODS, payName,
-  CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur, altLine, rateText, PAY_CUR, toPay, payMoney } from '../core.js?v=20261226210950';
-import { requestApproval, discountCap, discountPct, pendingDiscount, discountRequestBox } from './approvals.js?v=20261226210950';
-import { rateBar } from './rates.js?v=20261226210950';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, toast, ask, render, changed } from '../ui.js?v=20261226210950';
-import { Data, logOp } from '../data.js?v=20261226210950';
-import { matrix } from './items.js?v=20261226210950';
-import { openScanner } from '../scanner.js?v=20261226210950';
+  CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur, altLine, rateText, PAY_CUR, toPay, payMoney } from '../core.js?v=20261226211933';
+import { requestApproval, discountCap, discountPct, pendingDiscount, discountRequestBox } from './approvals.js?v=20261226211933';
+import { rateBar } from './rates.js?v=20261226211933';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, toast, ask, render, changed } from '../ui.js?v=20261226211933';
+import { Data, logOp } from '../data.js?v=20261226211933';
+import { matrix } from './items.js?v=20261226211933';
+import { openScanner } from '../scanner.js?v=20261226211933';
 
 export function addToCart(id, barcode, quiet) {
   const p = P(id); if (!p || !p.variants[barcode]) return;
@@ -24,7 +24,8 @@ function totals() {
   const discount = Math.min(subtotal, U.discountType === 'percent' ? subtotal * d / 100 : d);
   return { subtotal: r2(subtotal), discount: r2(discount), total: r2(subtotal - discount), pcs: U.cart.reduce((a, l) => a + l.qty, 0) };
 }
-const totalsHtml = () => { const t = totals(); return `<div><span>المجموع</span><b>${money(t.subtotal)}</b></div>${t.discount ? `<div><span>الخصم</span><b>− ${money(t.discount)}</b></div>` : ''}<div><span>الإجمالي بالدولار</span><b>${money(t.total)}</b></div><div class="grand"><span>المطلوب بالليرة</span><b>${payMoney(t.total)}</b></div>`; };
+// The amount in pounds is what the cashier collects, so it leads; the dollar lines sit quietly under it.
+const totalsHtml = () => { const t = totals(); return `<div class="grand2"><span>المطلوب بالليرة</span><b>${payMoney(t.total)}</b></div><div class="muted small"><span>المجموع</span><span>${money(t.subtotal)}</span></div>${t.discount ? `<div class="muted small"><span>الخصم</span><span>− ${money(t.discount)}</span></div>` : ''}<div class="muted small"><span>بالدولار</span><span>${money(t.total)}</span></div>`; };
 
 /* ---------- paying in dollars, Syrian pounds, riyals, or a mix ---------- */
 // the shop's usual currency — or the base currency while its rate is not set yet
@@ -53,7 +54,6 @@ function payRes() {
   const p = payState(t.total), mode = payMode();
   if (p.missing) return `<p class="warnc">حط سعر ${p.missing.map(c => CURRENCIES[c].name).join(' و')} أول (زر سعر الصرف فوق).</p>`;
   const lines = [];
-  if (mode !== 'mixed' && mode !== baseCur()) lines.push(`<div class="grand2"><span>المطلوب ${CURRENCIES[mode].inName}</span><b>${fmtCur(dueIn(t.total, mode), mode)}</b></div>`);
   if (mode === 'mixed') lines.push(`<div><span>المجموع المستلم</span><b>${money(p.got)}</b></div>`);
   if (p.short) { const sc = mode === 'mixed' ? (rateReady('SYP', p.R) ? 'SYP' : baseCur()) : mode;
     lines.push(`<div class="warnc"><span>ناقص</span><b>${fmtCur(cashRound(conv(-p.diff, baseCur(), sc, p.R), sc), sc)}${sc !== baseCur() ? ' (' + money(-p.diff) + ')' : ''}</b></div>`);
@@ -64,9 +64,8 @@ function payRes() {
 }
 function payBox() {
   const t = totals(), mode = payMode();
-  const input = c => `<label>${mode === 'mixed' ? 'استلمت ' + CURRENCIES[c].name : 'الزبون دفع (اتركه فاضي إذا دفع المطلوب بالضبط)'}<div class="curin"><input class="paid" data-c="${c}" inputmode="decimal" value="${esc(U.paid[c])}" placeholder="${mode === 'mixed' ? '0' : esc(dueIn(t.total, c).toLocaleString('en-US'))}"><span>${CURRENCIES[c].symbol}</span></div></label>`;
+  const input = c => `<label>${mode === 'mixed' ? 'استلمت ' + CURRENCIES[c].name : 'الزبون دفع (فاضي إذا دفع المطلوب بالضبط)'}<div class="curin"><input class="paid" data-c="${c}" inputmode="decimal" value="${esc(U.paid[c])}" placeholder="${mode === 'mixed' ? '0' : esc(dueIn(t.total, c).toLocaleString('en-US'))}"><span>${CURRENCIES[c].symbol}</span></div></label>`;
   return `<div class="paybox">${rateBar()}
-    <div class="sublabel">الزبون بيدفع بالليرة السورية</div>
     <div>${input(mode)}</div>
     <div class="tot" id="payRes">${payRes()}</div></div>`;
 }
@@ -88,7 +87,7 @@ ROUTES.sell = () => {
   const sellers = pick ? uniq([ctx.me.name, ...(s.sellers || []), ...Object.values(S.members).map(m => m.name)].filter(Boolean)) : [ctx.me.name];
   if (!U.seller || !sellers.includes(U.seller)) U.seller = ctx.me.name;
   const t = totals();
-  return `<section class="band"><div class="sec-h"><h1>بيع</h1>${U.cart.length ? '<button class="link" data-act="clearCart">تفريغ السلة</button>' : ''}</div>
+  return `<section class="band"><div class="sec-h"><h1>بيع</h1><div class="row">${U.cart.length ? '<button class="link" data-act="clearCart">تفريغ السلة</button>' : ''}<a class="link" href="#sales" style="text-decoration:none;display:inline-flex;align-items:center">${can('allSales') ? 'الفواتير' : 'فواتيري'}</a></div></div>
   <div class="sellbar"><button class="btn scanbtn" data-act="scan" data-mode="sell">${I.scan}امسح</button><input id="qSell" type="search" placeholder="اسم القطعة أو رقم الباركود" value="${esc(U.sellQuery)}" autocomplete="off" enterkeyhint="search"></div>
   <div id="sellRes" class="res">${results()}</div></section>
   <section class="band">${U.cart.length ? `<div class="cart">${U.cart.map((l, i) => {
@@ -96,14 +95,16 @@ ROUTES.sell = () => {
     return `<div class="cl"><div class="cl-t"><b>${esc(l.name)}</b><small>${esc(l.size)} · ${esc(l.color)} · <span class="mono">${esc(l.barcode)}</span>${l.qty > av ? ` · <em class="warnc">المتوفر ${av}</em>` : ''}${p && +p.price > l.price ? ` · سعرها ${esc(money(p.price))}` : ''}</small></div>
       <div class="cl-c"><div class="step"><button data-act="cartQty" data-i="${i}" data-d="-1" aria-label="أقل">−</button><span>${l.qty}</span><button data-act="cartQty" data-i="${i}" data-d="1" aria-label="أكثر">+</button></div>
       <input class="pr" data-i="${i}" inputmode="decimal" value="${l.price}" aria-label="بكم انباعت هالقطعة" ${can('discount') || !(p && +p.price > 0) ? '' : 'readonly'}><button class="x" data-act="rmLine" data-i="${i}" aria-label="شيل من السلة">×</button></div></div>`;
-  }).join('')}</div>` : `<div class="empty small">${I.bag}<p>السلة فاضية. امسح باركود القطعة أو ابحث عنها بالاسم.</p></div>`}
-  <div class="card pay" style="margin-top:14px">
+  }).join('')}</div>` : `<div class="empty small">${I.bag}<p>امسح القطعة أو اكتب اسمها لتنضاف هون</p></div>`}
+  <div class="card pay" style="margin-top:16px">
+    <div class="tot" id="cTot" style="border-top:0;padding-top:0">${totalsHtml()}</div>
+    ${U.cart.length ? payBox() + discountRequestBox(totals()) : ''}
+    <details class="moreopt" ${num(U.discount) || U.payment !== 'cash' || U.saleNote ? 'open' : ''}><summary>خصم، طريقة الدفع، ملاحظة</summary><div class="pay" style="margin-top:8px">
     <div class="grid2">${can('discount') ? `<label>خصم على الفاتورة<div class="row"><input id="cDisc" inputmode="decimal" value="${esc(U.discount)}" placeholder="0"><button class="chip on" data-act="discType" style="min-width:56px">${U.discountType === 'percent' ? '%' : esc(CURRENCIES[baseCur()].symbol)}</button></div></label>` : ''}
     ${pick ? `<label>البائع<select id="cSeller">${sellers.map(n => `<option ${n === U.seller ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : `<p class="muted" style="align-self:end">البائع: <b>${esc(ctx.me.name)}</b></p>`}</div>
     <div class="chips">${PAYMENT_METHODS.map(([k, l]) => `<button class="chip ${U.payment === k ? 'on' : ''}" data-act="pay" data-k="${k}">${l}</button>`).join('')}</div>
-    <input id="cNote" placeholder="ملاحظة على الفاتورة (اختياري)" value="${esc(U.saleNote)}">
-    <div class="tot" id="cTot">${totalsHtml()}</div>
-    ${U.cart.length ? payBox() + discountRequestBox(totals()) : ''}
+    <input id="cNote" placeholder="ملاحظة على الفاتورة" value="${esc(U.saleNote)}">
+    </div></details>
     <button class="btn big" data-act="checkout" ${U.cart.length ? '' : 'disabled'}>إتمام البيع · ${t.pcs} قطعة</button>
   </div></section>`;
 };

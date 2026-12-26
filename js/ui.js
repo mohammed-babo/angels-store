@@ -1,13 +1,16 @@
 // ui.js — screen plumbing: router, bottom sheet, dialogs, toast, theme, file download.
 // Each screen module registers itself in ROUTES / AFTER / ACT / H.
 
-import { $, $$, I, U, ctx, st, can, isOwner, esc, IN_CLAUDE } from './core.js?v=20261226210950';
+import { $, $$, I, U, ctx, st, can, isOwner, esc, IN_CLAUDE } from './core.js?v=20261226211933';
 
 export const ROUTES = {};   // route name -> () => html
 export const AFTER = {};    // route name -> async fn run after the html is on screen
 export const ACT = {};      // data-act name -> (element, event) => void
 export const H = { input: [], change: [], key: [] }; // extra event handlers
-export const MORE_ROUTES = ['sales', 'costs', 'reports', 'count', 'settings', 'activity'];
+export const MORE_ROUTES = ['costs', 'reports', 'settings', 'activity'];
+// Each page belongs to one of the three areas in the bottom bar: selling, stock, management.
+const AREA = { sales: 'sell', count: 'items' };
+const isAdmin = () => isOwner() || ['reports', 'expenses', 'settings', 'activity', 'rates'].some(k => can(k));
 // screens that need a permission (see PERMS in core.js)
 const ROUTE_PERMS = { costs: 'expenses', reports: 'reports', count: 'stocktake', activity: 'activity' };
 
@@ -77,7 +80,8 @@ export function render() {
   document.title = (s.storeName || 'Angels') + ' نظام المحل';
   $('#tabbar').hidden = false;
   $('#view').innerHTML = ROUTES[U.route]();
-  $$('#tabbar [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === U.route || (a.dataset.r === 'more' && MORE_ROUTES.includes(U.route))));
+  $$('#tabbar [data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === U.route || a.dataset.r === AREA[U.route] || (a.dataset.r === 'more' && MORE_ROUTES.includes(U.route))));
+  const tm = $('#tabMore'); if (tm) tm.textContent = isAdmin() ? 'الإدارة' : 'حسابي';
   if (AFTER[U.route]) AFTER[U.route]();
   syncChip(); viewAsBar();
 }

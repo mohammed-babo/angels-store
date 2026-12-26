@@ -1,11 +1,11 @@
 // views/items.js — the pieces: list, piece card (sizes × colours), add/edit form, receiving stock.
 
-import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261226210950';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261226210950';
-import { Data, logOp } from '../data.js?v=20261226210950';
-import { openLabels } from '../labels.js?v=20261226210950';
-import { openScanner } from '../scanner.js?v=20261226210950';
-import { openSold, undoQuick } from './sell.js?v=20261226210950';
+import { $, $$, I, S, U, ctx, esc, num, int, r2, today, newId, uniq, digits, fshort, ftime, dstr, st, can, whoAmI, money, P, variantsOf, totalQty, totalSold, unitCost, ordered, sizesOf, colorsOf, findBarcode, newBarcode, genUsed, inventoryStats, altLine, CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur } from '../core.js?v=20261226211933';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, refreshSheet, toast, ask, render } from '../ui.js?v=20261226211933';
+import { Data, logOp } from '../data.js?v=20261226211933';
+import { openLabels } from '../labels.js?v=20261226211933';
+import { openScanner } from '../scanner.js?v=20261226211933';
+import { openSold, undoQuick } from './sell.js?v=20261226211933';
 // Shown next to every price typed in: the day's rate the lira figure uses.
 const rateNote = () => rateReady('SYP') ? ` · على سعر اليوم ${fmtCur(rates().SYP, 'SYP')}` : ' · سعر الدولار مو محدد اليوم';
 
@@ -38,9 +38,9 @@ function cards(list) {
 }
 ROUTES.items = () => {
   const s = st(), inv = inventoryStats();
-  return `<section class="band"><div class="sec-h"><h1>القطع</h1><div class="row wrap">${can('labels') ? `<button class="btn ghost" data-act="labelsPick">${I.print}طباعة باركود</button>` : ''}${can('editProducts') ? `<button class="btn" data-act="newProd">${I.plus}قطعة جديدة</button>` : ''}</div></div>
+  return `<section class="band"><div class="sec-h"><h1>المخزون</h1><div class="row wrap">${can('stocktake') ? `<a class="btn ghost" href="#count">${I.check}الجرد</a>` : ''}${can('labels') ? `<button class="btn ghost" data-act="labelsPick">${I.print}طباعة باركود</button>` : ''}${can('editProducts') ? `<button class="btn" data-act="newProd">${I.plus}قطعة جديدة</button>` : ''}</div></div>
   <div class="stats"><div><span>موديلات</span><b>${inv.models}</b></div><div><span>قطع بالمحل</span><b>${inv.pcs}</b></div><div><span>قيمتها بسعر البيع</span><b>${money(inv.sale)}</b></div>${can('costs') ? `<div><span>قيمتها بالتكلفة</span><b>${money(inv.cost)}</b></div>` : ''}</div>
-  <div class="filters"><div class="grid2"><input id="qItems" type="search" placeholder="ابحث بالاسم أو رقم الباركود" value="${esc(U.q)}" autocomplete="off">
+  <div class="filters"><div class="grid2"><input id="qItems" type="search" placeholder="اسم أو باركود" value="${esc(U.q)}" autocomplete="off">
   <select id="fCat" aria-label="الفئة"><option value="">كل الفئات</option>${s.categories.map(c => `<option ${U.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
   <div class="chips">${[['', 'الكل'], ['low', 'قربت تخلص'], ['out', 'نفدت'], ['new', 'بدون ملصق']].map(([k, l]) => `<button class="chip ${U.stat === k ? 'on' : ''}" data-act="fStat" data-k="${k}">${l}</button>`).join('')}</div></div>
   <div id="itemList" class="cards">${cards(filtered())}</div></section>`;

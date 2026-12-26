@@ -1,12 +1,12 @@
 // views/home.js — today at a glance, quick actions, last 7 days, stock alerts; and the "more" menu.
 
 import { I, S, ctx, esc, r2, today, addDays, fdate, fweekday, can, money, saleStats, salesIn, inventoryStats,
-  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261226210950';
-import { ROUTES } from '../ui.js?v=20261226210950';
-import { isOwner } from '../core.js?v=20261226210950';
-import { staleLabels, STALE_PCT } from '../labels.js?v=20261226210950';
-import { ratesCard } from './rates.js?v=20261226210950';
-import { approvalsBanner } from './approvals.js?v=20261226210950';
+  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261226211933';
+import { ROUTES } from '../ui.js?v=20261226211933';
+import { isOwner } from '../core.js?v=20261226211933';
+import { staleLabels, STALE_PCT } from '../labels.js?v=20261226211933';
+import { ratesCard } from './rates.js?v=20261226211933';
+import { approvalsBanner } from './approvals.js?v=20261226211933';
 
 ROUTES.home = () => {
   const t = today(), R = saleStats(salesIn(t, t)), inv = inventoryStats(), empty = !Object.keys(S.products).length;
@@ -16,24 +16,16 @@ ROUTES.home = () => {
   const drawer = CODES.filter(c => R.cash[c] && R.cash[c].in - R.cash[c].out).map(c => fmtCur(r2(R.cash[c].in - R.cash[c].out), c)).join(' · ');
   const goneSizes = p => sizesOf(p).filter(s => !variantsOf(p).some(v => v.size === s && v.qty > 0));
   return `${approvalsBanner() ? `<section class="band">${approvalsBanner()}</section>` : ''}<section class="hero">
-    <div class="row between wrap"><p class="muted" style="margin:0">${esc(fdate(t))}</p><p class="muted" style="margin:0">أهلاً ${esc(ctx.me.name)}</p></div>
+    <p class="who">${esc(fdate(t))} · ${esc(ctx.me.name)}</p>
     <div class="kpis">
       <div class="kpi main"><span>${can('allSales') ? 'مبيعات اليوم' : 'مبيعاتك اليوم'}</span><b>${money(R.net)}</b><small>${R.count} فاتورة · ${R.pcs} قطعة</small>${drawer ? `<small>بالصندوق: ${esc(drawer)}</small>` : ''}</div>
       ${can('costs') ? `<div class="kpi"><span>ربح اليوم</span><b>${money(R.profit - R.variable)}</b><small>بعد التكلفة والمتغيرة</small></div>` : ''}
       <div class="kpi"><span>بالمحل</span><b>${inv.pcs} قطعة</b><small>${inv.models} موديل</small></div>
     </div>
     <button class="scanbig" data-act="scan" data-mode="quick">${I.scan}<span>انباعت قطعة؟ امسحها</span></button>
-    <button class="btn ghost big" data-act="scan" data-mode="look">${I.cam}شوف معلومات قطعة</button>
+    <button class="lookup" data-act="scan" data-mode="look">${I.cam}شوف سعر ومعلومات قطعة</button>
   </section>
   ${empty && can('editProducts') ? `<section class="band"><div class="empty">${I.hanger}<b>ابدأ بتسجيل أول قطعة</b><p>سجّل الموديل مع مقاساته وألوانه وكمياته، والسستم بيعطي كل قطعة باركود خاص فيها. بعدها اطبع الملصقات والصقها على القطع.</p><button class="btn" data-act="newProd">${I.plus}سجّل قطعة</button></div></section>` : ''}
-  <section class="band"><div class="quick">
-    <a class="qa" href="#sell">${I.bag}بيع</a>
-    ${can('editProducts') ? `<button class="qa" data-act="newProd">${I.plus}قطعة جديدة</button>` : ''}
-    ${can('labels') ? `<button class="qa" data-act="labelsPick">${I.print}طباعة باركود</button>` : ''}
-    ${can('stocktake') ? `<a class="qa" href="#count">${I.check}الجرد</a>` : ''}
-    <a class="qa" href="#sales">${I.list}${can('allSales') ? 'سجل المبيعات' : 'فواتيري'}</a>
-    ${can('expenses') ? `<a class="qa" href="#costs">${I.coins}التكاليف</a>` : ''}${can('reports') ? `<a class="qa" href="#reports">${I.chart}التقارير</a>` : ''}
-  </div></section>
   <section class="band two">
     ${ratesCard()}
     <div class="card"><h2>مبيعات آخر 7 أيام</h2><div class="week">${days.map(([d, v]) => `<div class="d ${d === t ? 't' : ''}"><span>${v ? esc(r2(v).toLocaleString('en-US', { maximumFractionDigits: 0 })) : ''}</span><div class="cw"><div class="col" style="height:${max ? Math.max(2, v / max * 100) : 2}%"></div></div><span>${esc(fweekday(d))}</span></div>`).join('')}</div></div>
@@ -61,14 +53,17 @@ function pending() {
 }
 
 ROUTES.more = () => {
-  const tiles = [['#sales', I.list, can('allSales') ? 'سجل المبيعات' : 'فواتيري', can('allSales') ? 'كل الفواتير، المرتجعات، والإلغاء' : 'الفواتير اللي عملتها']];
-  if (can('stocktake')) tiles.push(['#count', I.check, 'الجرد', 'عدّ القطع بالمحل وقارنها بالسستم']);
-  if (can('expenses')) tiles.push(['#costs', I.coins, 'التكاليف', 'التكاليف المتغيرة والثابتة والمصاريف']);
-  if (can('reports')) tiles.push(['#reports', I.chart, 'التقارير', 'الأرباح، الأكثر مبيعاً، الرواكد']);
-  if (can('activity')) tiles.push(['#activity', I.list, 'سجل العمليات', 'مين ألغى، رجّع، خصم، أو غيّر سعر أو مخزون']);
-  if (can('labels')) tiles.push(['labels', I.print, 'طباعة باركود', 'ملصقات للقطع الجديدة أو أي قطعة']);
-  tiles.push(['#settings', I.cog, 'الإعدادات', isOwner() ? 'المحل، العملات، الموظفين والصلاحيات، البيانات' : 'المظهر والحساب']);
-  return `<section class="band"><h1>المزيد</h1><div class="tiles">${tiles.map(([h, i, b, s]) => h === 'labels'
-    ? `<button class="tile" data-act="labelsPick">${i}<b>${b}</b><span>${s}</span></button>`
-    : `<a class="tile" href="${h}">${i}<b>${b}</b><span>${s}</span></a>`).join('')}</div></section>`;
+  // The management area. Selling and stock pages live in their own tabs; someone with none of these
+  // permissions sees only their invoices and their account here.
+  const tiles = [];
+  if (can('reports')) tiles.push(['#reports', I.chart, 'التقارير', 'الربح، الأكثر مبيعاً، الرواكد']);
+  if (can('expenses')) tiles.push(['#costs', I.coins, 'التكاليف', 'المصاريف الثابتة والمتغيرة']);
+  if (can('rates')) tiles.push(['rates', I.coins, 'سعر الدولار', 'جيب سعر اليوم من الليرة اليوم']);
+  if (can('activity')) tiles.push(['#activity', I.list, 'سجل العمليات', 'مين ألغى، رجّع، خصم أو غيّر سعر']);
+  if (!tiles.length) tiles.push(['#sales', I.list, 'فواتيري', 'الفواتير اللي عملتها']);
+  tiles.push(['#settings', I.cog, 'الإعدادات', isOwner() ? 'المحل، العملات، الموظفين، البيانات' : 'المظهر والحساب']);
+  const admin = tiles.length > 2 || isOwner();
+  return `<section class="band"><h1>${admin ? 'الإدارة' : 'حسابي'}</h1><div class="tiles">${tiles.map(([h, i, b, sub]) => h === 'rates'
+    ? `<button class="tile" data-act="rates">${i}<b>${b}</b><span>${sub}</span></button>`
+    : `<a class="tile" href="${h}">${i}<b>${b}</b><span>${sub}</span></a>`).join('')}</div></section>`;
 };

@@ -169,7 +169,8 @@ export const rateReady = (cur, R = rates()) => (R[cur] || 0) > 0;
 export const conv = (amount, from, to, R = rates()) => (from === to ? +amount || 0 : (R[from] && R[to] ? (+amount || 0) / R[from] * R[to] : 0));
 // Round to what can really be paid in cash (Syrian pounds to the shop's chosen step).
 export const cashRound = (amount, cur) => cur === 'SYP' ? Math.round(amount / (num(st().roundSYP) || 1)) * (num(st().roundSYP) || 1) : r2(amount);
-export const fmtCur = (amount, cur) => { const c = CURRENCIES[cur] || CURRENCIES.USD; return (+amount || 0).toLocaleString('en-US', { maximumFractionDigits: c.decimals, minimumFractionDigits: 0 }) + ' ' + c.symbol; };
+// A dollar amount is wrapped in left-to-right marks so it reads "50 $" in Arabic text, not "$ 50".
+export const fmtCur = (amount, cur) => { const c = CURRENCIES[cur] || CURRENCIES.USD, t = (+amount || 0).toLocaleString('en-US', { maximumFractionDigits: c.decimals, minimumFractionDigits: 0 }) + ' ' + c.symbol; return /^[A-Za-z$]/.test(c.symbol) ? '\u200E' + t + '\u200E' : t; };
 export const money = n => fmtCur(r2(n), baseCur());
 // "≈ 14,160 ل.س · 450 ر.س" — the same base amount in the other currencies, for what is set.
 export const altLine = (n, R = rates()) => CODES.filter(c => c !== baseCur() && rateReady(c, R)).map(c => fmtCur(cashRound(conv(n, baseCur(), c, R), c), c)).join(' · ');
