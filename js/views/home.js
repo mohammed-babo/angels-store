@@ -1,12 +1,12 @@
 // views/home.js — today at a glance, quick actions, last 7 days, stock alerts; and the "more" menu.
 
 import { I, S, ctx, esc, r2, today, addDays, fdate, fweekday, can, money, saleStats, salesIn, inventoryStats,
-  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261225132336';
-import { ROUTES } from '../ui.js?v=20261225132336';
-import { isOwner } from '../core.js?v=20261225132336';
-import { staleLabels, STALE_PCT } from '../labels.js?v=20261225132336';
-import { ratesCard } from './rates.js?v=20261225132336';
-import { approvalsBanner } from './approvals.js?v=20261225132336';
+  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261226210950';
+import { ROUTES } from '../ui.js?v=20261226210950';
+import { isOwner } from '../core.js?v=20261226210950';
+import { staleLabels, STALE_PCT } from '../labels.js?v=20261226210950';
+import { ratesCard } from './rates.js?v=20261226210950';
+import { approvalsBanner } from './approvals.js?v=20261226210950';
 
 ROUTES.home = () => {
   const t = today(), R = saleStats(salesIn(t, t)), inv = inventoryStats(), empty = !Object.keys(S.products).length;
