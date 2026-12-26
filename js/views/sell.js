@@ -2,13 +2,13 @@
 
 import { $, $$, I, S, U, ctx, esc, num, r2, pad, today, newId, uniq, digits, fshort, ftime,
   st, can, whoAmI, money, P, variantsOf, sizesOf, unitCost, findBarcode, calcVariableCost, PAYMENT_METHODS, payName,
-  CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur, altLine, rateText, PAY_CUR, toPay, payMoney } from '../core.js?v=20261226211933';
-import { requestApproval, discountCap, discountPct, pendingDiscount, discountRequestBox } from './approvals.js?v=20261226211933';
-import { rateBar } from './rates.js?v=20261226211933';
-import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, toast, ask, render, changed } from '../ui.js?v=20261226211933';
-import { Data, logOp } from '../data.js?v=20261226211933';
-import { matrix } from './items.js?v=20261226211933';
-import { openScanner } from '../scanner.js?v=20261226211933';
+  CODES, CURRENCIES, baseCur, rates, rateReady, conv, cashRound, fmtCur, altLine, rateText, PAY_CUR, toPay, payMoney } from '../core.js?v=20261226212206';
+import { requestApproval, discountCap, discountPct, pendingDiscount, discountRequestBox } from './approvals.js?v=20261226212206';
+import { rateBar } from './rates.js?v=20261226212206';
+import { ROUTES, ACT, H, SHEET, openSheet, closeSheet, toast, ask, render, changed } from '../ui.js?v=20261226212206';
+import { Data, logOp } from '../data.js?v=20261226212206';
+import { matrix } from './items.js?v=20261226212206';
+import { openScanner } from '../scanner.js?v=20261226212206';
 
 export function addToCart(id, barcode, quiet) {
   const p = P(id); if (!p || !p.variants[barcode]) return;
@@ -25,7 +25,7 @@ function totals() {
   return { subtotal: r2(subtotal), discount: r2(discount), total: r2(subtotal - discount), pcs: U.cart.reduce((a, l) => a + l.qty, 0) };
 }
 // The amount in pounds is what the cashier collects, so it leads; the dollar lines sit quietly under it.
-const totalsHtml = () => { const t = totals(); return `<div class="grand2"><span>المطلوب بالليرة</span><b>${payMoney(t.total)}</b></div><div class="muted small"><span>المجموع</span><span>${money(t.subtotal)}</span></div>${t.discount ? `<div class="muted small"><span>الخصم</span><span>− ${money(t.discount)}</span></div>` : ''}<div class="muted small"><span>بالدولار</span><span>${money(t.total)}</span></div>`; };
+const totalsHtml = () => { const t = totals(); return `<div class="grand2"><span>المطلوب بالليرة</span><b>${payMoney(t.total)}</b></div>${t.discount ? `<div class="muted small"><span>المجموع</span><span>${money(t.subtotal)}</span></div><div class="muted small"><span>الخصم</span><span>− ${money(t.discount)}</span></div>` : ''}<div class="muted small"><span>بالدولار</span><span>${money(t.total)}</span></div>`; };
 
 /* ---------- paying in dollars, Syrian pounds, riyals, or a mix ---------- */
 // the shop's usual currency — or the base currency while its rate is not set yet
@@ -105,7 +105,7 @@ ROUTES.sell = () => {
     <div class="chips">${PAYMENT_METHODS.map(([k, l]) => `<button class="chip ${U.payment === k ? 'on' : ''}" data-act="pay" data-k="${k}">${l}</button>`).join('')}</div>
     <input id="cNote" placeholder="ملاحظة على الفاتورة" value="${esc(U.saleNote)}">
     </div></details>
-    <button class="btn big" data-act="checkout" ${U.cart.length ? '' : 'disabled'}>إتمام البيع · ${t.pcs} قطعة</button>
+    <button class="btn big checkout" data-act="checkout" ${U.cart.length ? '' : 'disabled'}>إتمام البيع · ${t.pcs} قطعة</button>
   </div></section>`;
 };
 function openPicker(id) {

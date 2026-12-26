@@ -1,12 +1,12 @@
 // views/home.js — today at a glance, quick actions, last 7 days, stock alerts; and the "more" menu.
 
 import { I, S, ctx, esc, r2, today, addDays, fdate, fweekday, can, money, saleStats, salesIn, inventoryStats,
-  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261226211933';
-import { ROUTES } from '../ui.js?v=20261226211933';
-import { isOwner } from '../core.js?v=20261226211933';
-import { staleLabels, STALE_PCT } from '../labels.js?v=20261226211933';
-import { ratesCard } from './rates.js?v=20261226211933';
-import { approvalsBanner } from './approvals.js?v=20261226211933';
+  totalQty, sizesOf, variantsOf, CODES, fmtCur } from '../core.js?v=20261226212206';
+import { ROUTES } from '../ui.js?v=20261226212206';
+import { isOwner } from '../core.js?v=20261226212206';
+import { staleLabels, STALE_PCT } from '../labels.js?v=20261226212206';
+import { ratesCard } from './rates.js?v=20261226212206';
+import { approvalsBanner } from './approvals.js?v=20261226212206';
 
 ROUTES.home = () => {
   const t = today(), R = saleStats(salesIn(t, t)), inv = inventoryStats(), empty = !Object.keys(S.products).length;
@@ -27,10 +27,10 @@ ROUTES.home = () => {
   </section>
   ${empty && can('editProducts') ? `<section class="band"><div class="empty">${I.hanger}<b>ابدأ بتسجيل أول قطعة</b><p>سجّل الموديل مع مقاساته وألوانه وكمياته، والسستم بيعطي كل قطعة باركود خاص فيها. بعدها اطبع الملصقات والصقها على القطع.</p><button class="btn" data-act="newProd">${I.plus}سجّل قطعة</button></div></section>` : ''}
   <section class="band two">
+    ${pending()}${staleCard()}
+    ${low.length ? `<div class="card"><h2>قطع قربت تخلص</h2><div class="alist">${low.map(([id, p, q]) => { const g = goneSizes(p); return `<button class="arow" data-act="openProd" data-id="${esc(id)}"><span><b>${esc(p.name)}</b>${g.length && q > 0 ? `<br><small class="muted">خلص مقاس ${esc(g.join('، '))}</small>` : ''}</span>${q <= 0 ? '<span class="badge b-bad">نفدت</span>' : `<span class="badge b-warn">باقي ${q}</span>`}</button>`; }).join('')}</div></div>` : ''}
     ${ratesCard()}
     <div class="card"><h2>مبيعات آخر 7 أيام</h2><div class="week">${days.map(([d, v]) => `<div class="d ${d === t ? 't' : ''}"><span>${v ? esc(r2(v).toLocaleString('en-US', { maximumFractionDigits: 0 })) : ''}</span><div class="cw"><div class="col" style="height:${max ? Math.max(2, v / max * 100) : 2}%"></div></div><span>${esc(fweekday(d))}</span></div>`).join('')}</div></div>
-    ${pending()}${staleCard()}
-    <div class="card"><h2>تنبيهات المخزون</h2>${low.length ? `<div class="alist">${low.map(([id, p, q]) => { const g = goneSizes(p); return `<button class="arow" data-act="openProd" data-id="${esc(id)}"><span><b>${esc(p.name)}</b>${g.length && q > 0 ? `<br><small class="muted">خلص مقاس ${esc(g.join('، '))}</small>` : ''}</span>${q <= 0 ? '<span class="badge b-bad">نفدت</span>' : `<span class="badge b-warn">باقي ${q}</span>`}</button>`; }).join('')}</div>` : '<p class="muted">كل القطع متوفرة بكميات كافية.</p>'}</div>
   </section>`;
 };
 

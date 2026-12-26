@@ -271,3 +271,5 @@ input[readonly]{background:transparent;border-color:transparent;color:var(--ink)
 .area-links svg{width:18px;height:18px;color:var(--mute)}
 .moreopt{border-top:1.5px dashed var(--stitch);padding-top:12px}
 .moreopt summary{cursor:pointer;color:var(--mute);font-weight:500;min-height:44px;display:flex;align-items:center}
+.tot:empty{display:none}
+.btn.checkout{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5}
